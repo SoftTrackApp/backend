@@ -72,6 +72,12 @@ public class UserService {
                 });
     }
 
+    @Transactional(readOnly = true)
+    public UserEntity findActiveUserById(String id) {
+        return userRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new EntityNotFoundException(UserEntity.class));
+    }
+
     @Transactional
     public UserEntity createUserFromLdap(LdapUserDto ldapUser) {
         String roleName = determineRole(ldapUser);
@@ -134,14 +140,6 @@ public class UserService {
         }
         if (user.getLName() == null || !user.getLName().equals(ldapUser.sn())) {
             user.setLName(ldapUser.sn());
-            changed = true;
-        }
-
-        String expectedRole = determineRole(ldapUser);
-        if (!user.getRole().getName().equals(expectedRole)) {
-            Role newRole = roleRepository.findByName(expectedRole)
-                    .orElseThrow(() -> new EntityNotFoundException(Role.class));
-            user.setRole(newRole);
             changed = true;
         }
 

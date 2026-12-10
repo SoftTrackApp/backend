@@ -7,24 +7,24 @@ services:
     ports:
       - "8081:8080"
     environment:
-      SPRING_PROFILES_ACTIVE: dev
-      DB_URL: jdbc:postgresql://postgres:5432/appdb
-      DB_USER: appuser
-      DB_PASSWORD: apppass
-      LDAP_URL: ldap://openldap:389
-      LDAP_BASE: dc=example,dc=ru
-      LDAP_USER: cn=admin,dc=example,dc=ru
-      LDAP_PASSWORD: adminpass
-      JWT_SECRET: dev-secret-key-change-in-production
-      USER_BASES: ou=humans
-      GROUP_BASE: ou=groups
-      ACADEMIC_DESCRIPTION: АкадемГр
-      SPECIALITY_DESCRIPTION: ПрофильГр
-      ENGLISH_DESCRIPTION: АнглГр
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      DB_URL: ${DB_URL}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      LDAP_URL: ${LDAP_URL}
+      LDAP_BASE: ${LDAP_BASE}
+      LDAP_USER: ${LDAP_USER}
+      LDAP_PASSWORD: ${LDAP_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      USER_BASES: ${USER_BASES}
+      GROUP_BASE: ${GROUP_BASE}
+      ACADEMIC_DESCRIPTION: ${ACADEMIC_DESCRIPTION}
+      SPECIALITY_DESCRIPTION: ${SPECIALITY_DESCRIPTION}
+      ENGLISH_DESCRIPTION: ${ENGLISH_DESCRIPTION}
       USER_PATTERN: '(i\d{2}s\d{4}|t\d{3}|a\d{3})'
-      ADMIN_UIDS: a001
-      INVALID_UID: invalid
-      STUDENT_BASE: ou=humans
+      ADMIN_UIDS: ${ADMIN_UIDS}
+      INVALID_UID: ${INVALID_UID}
+      STUDENT_BASE: ${STUDENT_BASE}
 
     depends_on:
       - postgres
@@ -38,7 +38,7 @@ services:
       POSTGRES_USER: appuser
       POSTGRES_PASSWORD: apppass
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -55,7 +55,7 @@ services:
       LDAP_REMOVE_CONFIG_AFTER_SETUP: false
       LDAP_SEED_INTERNAL_LDIF_PATH: /container/service/slapd/assets/config/bootstrap/ldif/custom
     ports:
-      - 389:389
+      - "127.0.0.1:389:389"
     volumes:
       - ldap_data:/var/lib/ldap
       - ./docker/ldap/ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom

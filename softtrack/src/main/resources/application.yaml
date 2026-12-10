@@ -49,7 +49,7 @@ cookie:
   secure: false
 
 cors:
-  allowed-origins: http://localhost:3000,http://localhost:5173
+  allowed-origins: http://localhost:3000,http://localhost:5173,http://localhost:8080
 
 openapi:
   enabled: true

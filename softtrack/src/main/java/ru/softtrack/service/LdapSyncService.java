@@ -9,11 +9,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.softtrack.dto.LdapUserDto;
 import ru.softtrack.entity.UserEntity;
+import ru.softtrack.exception.LdapSyncException;
 import ru.softtrack.mapper.LdapUserAttributesMapper;
 import ru.softtrack.repository.GroupRepository;
 import ru.softtrack.repository.UserRepository;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -37,18 +39,26 @@ public class LdapSyncService {
     @Transactional
     public void syncAll() {
         log.info("Starting LDAP sync...");
-        syncUsers();
+        try {
+            syncUsers();
+            log.info("LDAP sync completed");
+        } catch (LdapSyncException e) {
+            log.error("LDAP sync aborted, no changes applied: {}", e.getMessage());
+        }
         //syncGroups();
-        log.info("LDAP sync completed");
     }
 
     private void syncUsers() {
         log.info("Syncing users from LDAP...");
 
         List<LdapUserDto> ldapUsers = fetchAllLdapUsers();
+        Set<String> ldapUids = ldapUsers.stream()
+                .map(LdapUserDto::uid)
+                .collect(Collectors.toSet());
 
         int created = 0;
         int updated = 0;
+        int deactivated = 0;
 
         for (LdapUserDto ldapUser : ldapUsers) {
             UserEntity user = userRepository.findById(ldapUser.uid()).orElse(null);
@@ -60,9 +70,33 @@ public class LdapSyncService {
                 if (userService.updateUserFromLdap(user,ldapUser)) {
                     updated++;
                 }
+                if (!user.isActive()) {
+                    user.setActive(true);
+                    userRepository.save(user);
+                    log.info("User reactivated: {}", user.getId());
+                }
             }
         }
-        log.info("Users sync completed: {} created, {} updated", created, updated);
+        if (ldapUids.isEmpty()) {
+            log.warn("LDAP returned no users. Skipping deactivation.");
+            return;
+        }
+        long activeCount = userRepository.countByActiveTrue();
+        if (activeCount > 0 && ldapUids.size() < activeCount * 0.5) {
+            log.error("LDAP returned only {} users (active in DB: {}). Skipping deactivation.",
+                    ldapUids.size(), activeCount);
+            return;
+        }
+
+        List<UserEntity> missingUsers = userRepository.findByActiveTrueAndIdNotIn(ldapUids);
+        for (UserEntity user : missingUsers) {
+            user.setActive(false);
+            userRepository.save(user);
+            deactivated++;
+            log.info("User deactivated (not in LDAP): {}", user.getId());
+        }
+
+        log.info("Sync done: created={}, updated={}, deactivated={}", created, updated, deactivated);
     }
 
     private List<LdapUserDto> fetchAllLdapUsers() {
@@ -83,7 +117,8 @@ public class LdapSyncService {
                     }
                 }
             } catch(Exception e) {
-                log.warn("Failed to search in {}: {}", base, e.getMessage());
+                log.error("LDAP search failed in {}. Aborting sync.", base, e);
+                throw new LdapSyncException("LDAP search failed in " + base, e);
             }
         }
         log.info("Total users found: {}, unique: {}",total,uniqueUsers.size());

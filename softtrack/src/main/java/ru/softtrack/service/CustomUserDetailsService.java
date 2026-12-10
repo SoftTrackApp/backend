@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional
     public UserDetails loadUserByUsername(@NonNull String login) throws UsernameNotFoundException {
-        UserEntity user = userService.findUserById(login);
+        UserEntity user = userService.findActiveUserById(login);
         Set<SimpleGrantedAuthority> authorities = user.getRole().getPermissions().stream()
                 .map(permission -> new SimpleGrantedAuthority(permission.getName()))
                 .collect(Collectors.toSet());

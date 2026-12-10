@@ -29,8 +29,9 @@ public class UserController {
         if (students == null || students.isEmpty()) {
             return List.of();
         }
-        students.sort(Comparator.comparing(LdapUserDto::sn)
-                .thenComparing(LdapUserDto::givenName));
+        students.sort(Comparator
+                .comparing(LdapUserDto::sn, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(LdapUserDto::givenName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
         return students.stream().map(user -> new UserResponse(user.uid(),user.givenName(),user.sn())).toList();
     }
 }
