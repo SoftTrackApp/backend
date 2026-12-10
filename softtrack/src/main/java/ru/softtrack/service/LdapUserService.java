@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.filter.EqualsFilter;
 import org.springframework.stereotype.Service;
 import ru.softtrack.dto.LdapUserDto;
 import ru.softtrack.mapper.LdapUserAttributesMapper;
@@ -30,27 +31,28 @@ public class LdapUserService {
     private String studentBase;
 
     public boolean authenticate(String uid, String password) {
+        if (!isValidUid(uid)) return false;
+        String filter = new EqualsFilter("uid", uid).encode();
         for (String searchBase : USER_BASES) {
             try {
-                ldapTemplate.authenticate(
-                        searchBase,
-                        "(uid=" + uid + ")",
-                        password
-                );
-                return true;
+                if (ldapTemplate.authenticate(searchBase, filter, password)) {
+                    return true;
+                }
             } catch (Exception e) {
-                log.warn("Failed to search in {}: {}", searchBase, e.getMessage());
+                log.warn("Failed to authenticate in {}: {}", searchBase, e.getMessage());
             }
         }
         return false;
     }
 
     public LdapUserDto findUserByUid(String uid) {
+        if (!isValidUid(uid)) return null;
+        String filter = new EqualsFilter("uid", uid).encode();
         for (String searchBase : USER_BASES) {
             try {
                 List<LdapUserDto> users = ldapTemplate.search(
                         searchBase,
-                        "(uid=" + uid + ")",
+                        filter,
                         ldapUserAttributesMapper
                 );
                 if (!users.isEmpty()) {
@@ -64,26 +66,29 @@ public class LdapUserService {
     }
 
     public List<LdapUserDto> getAllStudents() {
-        List<LdapUserDto> students = new ArrayList<>();
         try {
-            students = ldapTemplate.search(
+            List<LdapUserDto> students = ldapTemplate.search(
                     studentBase,
                     "(objectClass=person)",
                     ldapUserAttributesMapper
             );
-        } catch (Exception ignored) {
-        }
-        if (students == null || students.isEmpty()) {
-            return null;
-        } else {
+            if (students == null) {
+                return List.of();
+            }
             return students.stream()
                     .filter(this::isRealUser)
                     .collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error("Failed to fetch students from LDAP", e);
+            return List.of();
         }
     }
 
     public boolean isRealUser(LdapUserDto ldapUser) {
-        String uid = ldapUser.uid();
+        return ldapUser != null && isValidUid(ldapUser.uid());
+    }
+
+    public boolean isValidUid(String uid) {
         if (uid == null) return false;
         return uid.matches(userPattern) && !uid.matches(invalidUid);
     }

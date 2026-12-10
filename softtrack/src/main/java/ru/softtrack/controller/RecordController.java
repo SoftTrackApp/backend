@@ -37,18 +37,15 @@ public class RecordController {
             Authentication authentication) {
 
         String currentUser = authentication.getName();
-        UserEntity creator = userService.findUserById(currentUser);
-
-        UserEntity receiver = userService.findOrCreateUser(request.receiverId());
 
         Record record = recordService.createRecord(
                 request.title(),
-                creator,
-                receiver,
+                currentUser,
+                request.receiverId(),
                 request.behaviorId(),
                 request.comment()
         );
-        log.info("Record created: id={}, creator={}, receiver={}", record.getId(), creator.getId(), receiver.getId());
+        log.info("Record created: id={}, creator={}, receiver={}", record.getId(), currentUser, request.receiverId());
         RecordResponse response = recordMapper.toResponse(record);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
 

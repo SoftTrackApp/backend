@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.softtrack.dto.response.RecordResponse;
 import ru.softtrack.entity.Behavior;
 import ru.softtrack.entity.UserEntity;
@@ -27,12 +28,17 @@ public class RecordService {
     private final RecordRepository recordRepository;
     private final BehaviorRepository behaviorRepository;
     private final RecordMapper recordMapper;
+    private final UserService userService;
 
+    @Transactional
     public Record createRecord(String title,
-                               UserEntity creator,
-                               UserEntity receiver,
+                               String currentUser,
+                               String receiverId,
                                Integer behaviorId,
                                String comment) {
+        UserEntity creator = userService.findUserById(currentUser);
+        UserEntity receiver = userService.findOrCreateUser(receiverId);
+
         if (creator.getId().equals(receiver.getId())) {
             throw new ValidationException("You cannot create a record for yourself");
         }
