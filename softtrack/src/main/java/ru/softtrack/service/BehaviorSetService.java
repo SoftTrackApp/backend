@@ -76,7 +76,7 @@ public class BehaviorSetService {
         if (ids == null || ids.isEmpty()) return new ArrayList<>();
         List<Behavior> found = behaviorRepository.findAllById(ids);
         if (found.size() != ids.size()) {
-            throw new EntityNotFoundException(Behavior.class); // или ValidationException с перечнем
+            throw new EntityNotFoundException(Behavior.class);
         }
         return new ArrayList<>(found);
     }

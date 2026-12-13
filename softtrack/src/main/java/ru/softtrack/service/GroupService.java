@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.softtrack.dto.response.GroupResponse;
 import ru.softtrack.dto.response.LdapGroupResponse;
 import ru.softtrack.dto.response.UserResponse;
+import ru.softtrack.dto.response.UserShortResponse;
 import ru.softtrack.repository.GroupRepository;
 import ru.softtrack.utils.LdapUtils;
 
@@ -41,6 +42,7 @@ public class GroupService {
     private String ldapBase;
     @Value("${ldap.group.filter}")
     private String groupFilter;
+
     private final LdapUserService ldapUserService;
     private final Map<String, String> cnToDnCache = new ConcurrentHashMap<>();
 
@@ -91,7 +93,7 @@ public class GroupService {
         return groups;
     }
 
-    public List<UserResponse> getIntersection(List<String> groups) {
+    public List<UserShortResponse> getIntersection(List<String> groups) {
         if (groups == null || groups.isEmpty()) {
             throw new IllegalArgumentException();
         }
@@ -105,7 +107,7 @@ public class GroupService {
 
         return ldapTemplate.search(
                 query().filter(filter.toString()),
-                (AttributesMapper<UserResponse>) attrs -> new UserResponse(
+                (AttributesMapper<UserShortResponse>) attrs -> new UserShortResponse(
                         LdapUtils.getAttribute(attrs,"uid"),
                         LdapUtils.getAttribute(attrs,"givenName"),
                         LdapUtils.getAttribute(attrs,"sn")

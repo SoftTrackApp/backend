@@ -1,6 +1,7 @@
 package ru.softtrack.controller;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import ru.softtrack.service.UserService;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/users")
@@ -32,6 +34,24 @@ public class UserController {
         students.sort(Comparator
                 .comparing(LdapUserDto::sn, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
                 .thenComparing(LdapUserDto::givenName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
-        return students.stream().map(user -> new UserResponse(user.uid(),user.givenName(),user.sn())).toList();
+
+        List<String> ids = students.stream().map(LdapUserDto::uid).toList();
+
+        Map<String, String> rolesMap = userService.getRolesForUsers(ids);
+
+        return students.stream()
+                .map(user -> new UserResponse(
+                        user.uid(),
+                        user.givenName(),
+                        user.sn(),
+                        rolesMap.getOrDefault(user.uid(), "нет роли")
+                ))
+                .toList();
+    }
+
+    @GetMapping("/all")
+    @PreAuthorize("hasAuthority('view_all_dashboards')")
+    public List<UserResponse> getAllSystemUsers() {
+        return userService.getAllUsersWithRoles();
     }
 }

@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,5 +27,17 @@ public class BehaviorSet extends BaseDictionary{
             inverseJoinColumns = @JoinColumn(name = "behavior_id")
     )
     List<Behavior> behaviors = new ArrayList<>();
-    
+
+    @Column(name = "creator_id")
+    private String creatorId;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt = Instant.now();
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+    }
 }

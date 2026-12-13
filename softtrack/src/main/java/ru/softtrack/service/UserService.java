@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.softtrack.dto.LdapUserDto;
 import ru.softtrack.dto.response.UserResponse;
+import ru.softtrack.dto.response.UserShortResponse;
 import ru.softtrack.entity.Group;
 import ru.softtrack.entity.Role;
 import ru.softtrack.entity.UserEntity;
@@ -14,9 +15,7 @@ import ru.softtrack.repository.GroupRepository;
 import ru.softtrack.repository.RoleRepository;
 import ru.softtrack.repository.UserRepository;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,7 +23,7 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
-    //private final GroupRepository groupRepository;
+    private final GroupService groupService;
     private final LdapUserService ldapUserService;
     private final RoleRepository roleRepository;
     @Value("${ldap.admin-uids}")
@@ -35,6 +34,8 @@ public class UserService {
     private String teacherRole;
     @Value("${user.roles.student}")
     private String studentRole;
+    @Value("${ldap.group.teachers-cn}")
+    private String teachersCn;
 
     @Transactional(readOnly = true)
     public UserEntity findUserById(String id) {
@@ -146,5 +147,41 @@ public class UserService {
         if (changed) {
             userRepository.save(user);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> getAllUsersWithRoles() {
+        List<LdapUserDto> students = ldapUserService.getAllStudents();
+
+        List<UserShortResponse> teachers = groupService.getIntersection(List.of(teachersCn));
+
+        Set<String> allIds = new HashSet<>();
+        students.forEach(s -> allIds.add(s.uid()));
+        teachers.forEach(t -> allIds.add(t.id()));
+
+        Map<String, String> rolesMap = getRolesForUsers(new ArrayList<>(allIds));
+
+        List<UserResponse> result = new ArrayList<>();
+
+        students.forEach(s -> result.add(new UserResponse(
+                s.uid(), s.givenName(), s.sn(), rolesMap.getOrDefault(s.uid(), "студент"))));
+
+        teachers.forEach(t -> result.add(new UserResponse(
+                t.id(), t.fName(), t.lName(), rolesMap.getOrDefault(t.id(), "преподаватель"))));
+
+        result.sort(Comparator.comparing(UserResponse::lName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, String> getRolesForUsers(List<String> ids) {
+        if (ids == null || ids.isEmpty()) return Map.of();
+        return userRepository.findAllById(ids).stream()
+                .filter(u -> u.getRole() != null)
+                .collect(Collectors.toMap(
+                        UserEntity::getId,
+                        u -> u.getRole().getName()
+                ));
     }
 }

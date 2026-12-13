@@ -43,7 +43,8 @@ public class RecordController {
                 currentUser,
                 request.receiverId(),
                 request.behaviorId(),
-                request.comment()
+                request.comment(),
+                request.sessionId()
         );
         log.info("Record created: id={}, creator={}, receiver={}", record.getId(), currentUser, request.receiverId());
         RecordResponse response = recordMapper.toResponse(record);

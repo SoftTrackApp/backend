@@ -11,7 +11,9 @@ import ru.softtrack.dto.response.SoftskillStatResponse;
 import ru.softtrack.entity.Record;
 import ru.softtrack.entity.UserEntity;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface RecordRepository extends JpaRepository<Record, Integer> {

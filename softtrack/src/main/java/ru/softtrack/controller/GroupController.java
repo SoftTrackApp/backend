@@ -9,6 +9,7 @@ import ru.softtrack.dto.request.GroupIntersectionRequest;
 import ru.softtrack.dto.response.GroupResponse;
 import ru.softtrack.dto.response.LdapGroupResponse;
 import ru.softtrack.dto.response.UserResponse;
+import ru.softtrack.dto.response.UserShortResponse;
 import ru.softtrack.service.GroupService;
 import ru.softtrack.service.UserService;
 
@@ -50,13 +51,13 @@ public class GroupController {
 
     @GetMapping("/intersection")
     @PreAuthorize("hasAuthority('create_record')")
-    public List<UserResponse> getIntersection(@RequestParam List<String> group) {
-        List<UserResponse> users = groupService.getIntersection(group);
+    public List<UserShortResponse> getIntersection(@RequestParam List<String> group) {
+        List<UserShortResponse> users = groupService.getIntersection(group);
         if (users == null || users.isEmpty()) {
             return List.of();
         }
-        users.sort(Comparator.comparing(UserResponse::lName)
-                .thenComparing(UserResponse::fName));
+        users.sort(Comparator.comparing(UserShortResponse::lName)
+                .thenComparing(UserShortResponse::fName));
         return users;
     }
 }

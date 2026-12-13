@@ -7,26 +7,56 @@ dn: ou=groups,dc=example,dc=ru
 objectClass: organizationalUnit
 ou: groups
 
-# Пользователи
-dn: cn=i01s0001,ou=humans,dc=example,dc=ru
+dn: ou=students,dc=example,dc=ru
+objectClass: organizationalUnit
+ou: students
+
+dn: ou=Current,dc=example,dc=ru
+objectClass: organizationalUnit
+ou: Current
+
+# Пользователи 
+dn: cn=i24s0001,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i01s0001
-sn: Student
-givenName: Test
-uid: i01s0001
-mail: student@college.ru
+cn: i24s0001
+sn: StudentOne
+givenName: Test1
+uid: i24s0001
+mail: student1@college.ru
 employeeType: student
 userPassword: password
 
-dn: cn=i02s0002,ou=humans,dc=example,dc=ru
+dn: cn=i24s0002,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i02s0002
-sn: Student
+cn: i24s0002
+sn: StudentTwo
 givenName: Test2
-uid: i02s0002
+uid: i24s0002
 mail: student2@college.ru
+employeeType: student
+userPassword: password
+
+dn: cn=i23s0001,ou=students,dc=example,dc=ru
+objectClass: inetOrgPerson
+objectClass: person
+cn: i23s0001
+sn: StudentThree
+givenName: Test3
+uid: i23s0001
+mail: student3@college.ru
+employeeType: student
+userPassword: password
+
+dn: cn=i23s0002,ou=students,dc=example,dc=ru
+objectClass: inetOrgPerson
+objectClass: person
+cn: i23s0002
+sn: StudentFour
+givenName: Test4
+uid: i23s0002
+mail: student4@college.ru
 employeeType: student
 userPassword: password
 
@@ -34,10 +64,21 @@ dn: cn=t001,ou=humans,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
 cn: t001
-sn: Teacher
-givenName: Test
+sn: TeacherOne
+givenName: TestT1
 uid: t001
-mail: teacher@college.ru
+mail: teacher1@college.ru
+employeeType: teacher
+userPassword: password
+
+dn: cn=t002,ou=humans,dc=example,dc=ru
+objectClass: inetOrgPerson
+objectClass: person
+cn: t002
+sn: TeacherTwo
+givenName: TestT2
+uid: t002
+mail: teacher2@college.ru
 employeeType: teacher
 userPassword: password
 
@@ -46,7 +87,7 @@ objectClass: inetOrgPerson
 objectClass: person
 cn: a001
 sn: Admin
-givenName: Test
+givenName: TestA
 uid: a001
 mail: admin@college.ru
 employeeType: teacher
@@ -57,17 +98,25 @@ dn: cn=АкадемГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: АкадемГр
 description: АкадемГр
-uniqueMember: cn=i01s0001,ou=humans,dc=example,dc=ru
-uniqueMember: cn=i02s0002,ou=humans,dc=example,dc=ru
+uniqueMember: cn=i24s0001,ou=students,dc=example,dc=ru
+uniqueMember: cn=i24s0002,ou=students,dc=example,dc=ru
 
 dn: cn=ПрофильГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: ПрофильГр
 description: ПрофильГр
-uniqueMember: cn=i02s0002,ou=humans,dc=example,dc=ru
+uniqueMember: cn=i24s0002,ou=students,dc=example,dc=ru
 
 dn: cn=АнглГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: АнглГр
 description: АнглГр
-uniqueMember: cn=i01s0001,ou=humans,dc=example,dc=ru
+uniqueMember: cn=i24s0001,ou=students,dc=example,dc=ru
+
+# Группа преподавателей 
+dn: cn=Teachers,ou=groups,dc=example,dc=ru
+objectClass: groupOfUniqueNames
+cn: Teachers
+description: Преподаватели
+uniqueMember: cn=t001,ou=humans,dc=example,dc=ru
+uniqueMember: cn=t002,ou=humans,dc=example,dc=ru

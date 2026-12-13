@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   app:
     build: .
@@ -25,6 +23,7 @@ services:
       ADMIN_UIDS: ${ADMIN_UIDS}
       INVALID_UID: ${INVALID_UID}
       STUDENT_BASE: ${STUDENT_BASE}
+      TEACHERS_CN: ${TEACHERS_CN}
 
     depends_on:
       - postgres

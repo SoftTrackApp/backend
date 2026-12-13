@@ -39,6 +39,8 @@ ldap:
     academic-group-description: ${ACADEMIC_DESCRIPTION}
     speciality-group-description: ${SPECIALITY_DESCRIPTION}
     english-group-description: ${ENGLISH_DESCRIPTION}
+    teachers-cn: ${TEACHERS_CN}
+
 
 jwt:
   secret: ${JWT_SECRET}

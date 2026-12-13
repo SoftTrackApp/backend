@@ -1,5 +1,6 @@
 package ru.softtrack.entity;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,6 +21,10 @@ public class Record {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String title;
+
+    @Column(name = "session_id", length = 36)
+    @JsonAlias("boardId")
+    private String sessionId;
 
     @ManyToOne
     @JoinColumn(name = "receiver_id")

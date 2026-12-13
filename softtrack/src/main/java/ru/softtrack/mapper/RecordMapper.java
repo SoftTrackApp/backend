@@ -15,6 +15,7 @@ public class RecordMapper {
         return new RecordResponse(
                 record.getId(),
                 record.getTitle(),
+                record.getCreator() != null ? record.getCreator().getId() : null,
                 record.getBehavior().getId(),
                 record.getComment(),
                 record.getCreatedAt()

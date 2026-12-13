@@ -10,5 +10,6 @@ public record RecordCreateRequest (
         String receiverId,
         @NotNull(message = "Behavior ID is required")
         Integer behaviorId,
-        String comment
+        String comment,
+        String sessionId
 ){}

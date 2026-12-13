@@ -19,6 +19,7 @@ import ru.softtrack.entity.Record;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -35,7 +36,8 @@ public class RecordService {
                                String currentUser,
                                String receiverId,
                                Integer behaviorId,
-                               String comment) {
+                               String comment,
+                               String sessionId) {
         UserEntity creator = userService.findUserById(currentUser);
         UserEntity receiver = userService.findOrCreateUser(receiverId);
 
@@ -51,6 +53,11 @@ public class RecordService {
         record.setBehavior(behavior);
         record.setComment(comment);
         record.setCreatedAt(Instant.now());
+        String finalSessionId = sessionId;
+        if (finalSessionId == null || finalSessionId.isBlank()) {
+            finalSessionId = UUID.randomUUID().toString();
+        }
+        record.setSessionId(finalSessionId);
 
         return recordRepository.save(record);
     }
