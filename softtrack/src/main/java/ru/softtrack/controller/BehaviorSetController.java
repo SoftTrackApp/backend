@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.softtrack.dto.request.BehaviorSetCreateRequest;
 import ru.softtrack.dto.request.BehaviorSetUpdateRequest;
@@ -35,8 +36,10 @@ public class BehaviorSetController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('manage_competencies')")
-    public ResponseEntity<BehaviorSetResponse> create(@Valid @RequestBody BehaviorSetCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(behaviorSetService.create(request));
+    public ResponseEntity<BehaviorSetResponse> create(@Valid @RequestBody BehaviorSetCreateRequest request,
+                                                      Authentication authentication) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(behaviorSetService.create(request, authentication.getName()));
     }
 
     @PutMapping("/{id}")

@@ -40,6 +40,8 @@ ldap:
     speciality-group-description: ${SPECIALITY_DESCRIPTION}
     english-group-description: ${ENGLISH_DESCRIPTION}
     teachers-cn: ${TEACHERS_CN}
+  metrics:
+    target-courses: ${TARGET_COURSES}
 
 
 jwt:

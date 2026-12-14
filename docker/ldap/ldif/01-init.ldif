@@ -15,51 +15,74 @@ dn: ou=Current,dc=example,dc=ru
 objectClass: organizationalUnit
 ou: Current
 
-# Пользователи 
-dn: cn=i24s0001,ou=students,dc=example,dc=ru
+# Пользователи-студенты
+dn: cn=i01s0001,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i24s0001
+cn: i01s0001
 sn: StudentOne
 givenName: Test1
-uid: i24s0001
+uid: i01s0001
 mail: student1@college.ru
 employeeType: student
 userPassword: password
 
-dn: cn=i24s0002,ou=students,dc=example,dc=ru
+dn: cn=i01s0002,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i24s0002
+cn: i01s0002
 sn: StudentTwo
 givenName: Test2
-uid: i24s0002
+uid: i01s0002
 mail: student2@college.ru
 employeeType: student
 userPassword: password
 
-dn: cn=i23s0001,ou=students,dc=example,dc=ru
+dn: cn=i02s0001,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i23s0001
+cn: i02s0001
 sn: StudentThree
 givenName: Test3
-uid: i23s0001
+uid: i02s0001
 mail: student3@college.ru
 employeeType: student
 userPassword: password
 
-dn: cn=i23s0002,ou=students,dc=example,dc=ru
+dn: cn=i02s0002,ou=students,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
-cn: i23s0002
+cn: i02s0002
 sn: StudentFour
 givenName: Test4
-uid: i23s0002
+uid: i02s0002
 mail: student4@college.ru
 employeeType: student
 userPassword: password
 
+dn: cn=i03s0001,ou=students,dc=example,dc=ru
+objectClass: inetOrgPerson
+objectClass: person
+cn: i03s0001
+sn: StudentFive
+givenName: Test5
+uid: i03s0001
+mail: student5@college.ru
+employeeType: student
+userPassword: password
+
+dn: cn=i03s0002,ou=students,dc=example,dc=ru
+objectClass: inetOrgPerson
+objectClass: person
+cn: i03s0002
+sn: StudentSix
+givenName: Test6
+uid: i03s0002
+mail: student6@college.ru
+employeeType: student
+userPassword: password
+
+# Преподаватели и админ
 dn: cn=t001,ou=humans,dc=example,dc=ru
 objectClass: inetOrgPerson
 objectClass: person
@@ -98,20 +121,47 @@ dn: cn=АкадемГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: АкадемГр
 description: АкадемГр
-uniqueMember: cn=i24s0001,ou=students,dc=example,dc=ru
-uniqueMember: cn=i24s0002,ou=students,dc=example,dc=ru
+uniqueMember: cn=i01s0001,ou=students,dc=example,dc=ru
+uniqueMember: cn=i01s0002,ou=students,dc=example,dc=ru
 
 dn: cn=ПрофильГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: ПрофильГр
 description: ПрофильГр
-uniqueMember: cn=i24s0002,ou=students,dc=example,dc=ru
+uniqueMember: cn=i01s0002,ou=students,dc=example,dc=ru
 
 dn: cn=АнглГр,ou=groups,dc=example,dc=ru
 objectClass: groupOfUniqueNames
 cn: АнглГр
 description: АнглГр
-uniqueMember: cn=i24s0001,ou=students,dc=example,dc=ru
+uniqueMember: cn=i01s0001,ou=students,dc=example,dc=ru
+
+# Курсы 
+dn: cn=k1,ou=groups,dc=example,dc=ru
+objectClass: groupOfUniqueNames
+cn: k1
+description: Курс
+uniqueMember: cn=i01s0001,ou=students,dc=example,dc=ru
+uniqueMember: cn=i01s0002,ou=students,dc=example,dc=ru
+
+dn: cn=k2,ou=groups,dc=example,dc=ru
+objectClass: groupOfUniqueNames
+cn: k2
+description: Курс
+uniqueMember: cn=i02s0001,ou=students,dc=example,dc=ru
+uniqueMember: cn=i02s0002,ou=students,dc=example,dc=ru
+
+dn: cn=k3,ou=groups,dc=example,dc=ru
+objectClass: groupOfUniqueNames
+cn: k3
+description: Курс
+uniqueMember: cn=i03s0001,ou=students,dc=example,dc=ru
+
+dn: cn=k4,ou=groups,dc=example,dc=ru
+objectClass: groupOfUniqueNames
+cn: k4
+description: Курс
+uniqueMember: cn=i03s0002,ou=students,dc=example,dc=ru
 
 # Группа преподавателей 
 dn: cn=Teachers,ou=groups,dc=example,dc=ru
@@ -120,3 +170,4 @@ cn: Teachers
 description: Преподаватели
 uniqueMember: cn=t001,ou=humans,dc=example,dc=ru
 uniqueMember: cn=t002,ou=humans,dc=example,dc=ru
+uniqueMember: cn=a001,ou=humans,dc=example,dc=ru

@@ -24,6 +24,7 @@ services:
       INVALID_UID: ${INVALID_UID}
       STUDENT_BASE: ${STUDENT_BASE}
       TEACHERS_CN: ${TEACHERS_CN}
+      TARGET_COURSES: ${TARGET_COURSES}
 
     depends_on:
       - postgres

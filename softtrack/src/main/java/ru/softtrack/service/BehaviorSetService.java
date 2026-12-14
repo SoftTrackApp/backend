@@ -49,10 +49,11 @@ public class BehaviorSetService {
     }
 
     @Transactional
-    public BehaviorSetResponse create(BehaviorSetCreateRequest request) {
+    public BehaviorSetResponse create(BehaviorSetCreateRequest request, String creatorId) {
         BehaviorSet set = new BehaviorSet();
         set.setName(request.name());
         set.setBehaviors(resolveBehaviors(request.behaviorIds()));
+        set.setCreatorId(creatorId); 
         return behaviorSetMapper.toResponse(behaviorSetRepository.save(set));
     }
 

@@ -38,4 +38,37 @@ public interface RecordRepository extends JpaRepository<Record, Integer> {
             @Param("userId") String userId,
             @Param("softskillId") Integer softskillId
     );
+
+    // 1. NSM по дням: количество записей за день
+    @Query("SELECT CAST(r.createdAt AS date), COUNT(r) " +
+            "FROM Record r WHERE r.createdAt BETWEEN :from AND :to " +
+            "GROUP BY CAST(r.createdAt AS date) ORDER BY CAST(r.createdAt AS date)")
+    List<Object[]> countRecordsByDay(@Param("from") Instant from, @Param("to") Instant to);
+
+    // 2. Всего сессий
+    @Query("SELECT COUNT(DISTINCT r.sessionId) FROM Record r WHERE r.createdAt BETWEEN :from AND :to")
+    long countSessions(@Param("from") Instant from, @Param("to") Instant to);
+
+    // 3. Всего записей
+    @Query("SELECT COUNT(r) FROM Record r WHERE r.createdAt BETWEEN :from AND :to")
+    long countTotalRecords(@Param("from") Instant from, @Param("to") Instant to);
+
+    // 4. Активные преподаватели (id) за период
+    @Query("SELECT DISTINCT r.creator.id FROM Record r " +
+            "WHERE r.createdAt BETWEEN :from AND :to AND r.creator.id IN :teacherIds")
+    List<String> findActiveTeacherIds(@Param("from") Instant from, @Param("to") Instant to,
+                                      @Param("teacherIds") Set<String> teacherIds);
+
+    // 5. Отмеченные студенты (id) за период
+    @Query("SELECT DISTINCT r.receiver.id FROM Record r " +
+            "WHERE r.createdAt BETWEEN :from AND :to AND r.receiver.id IN :studentIds")
+    List<String> findMarkedStudentIds(@Param("from") Instant from, @Param("to") Instant to,
+                                      @Param("studentIds") Set<String> studentIds);
+
+    // 6. Активность по каждому преподавателю (сессии, отметки)
+    @Query("SELECT r.creator.id, COUNT(DISTINCT r.sessionId), COUNT(r) " +
+            "FROM Record r WHERE r.createdAt BETWEEN :from AND :to " +
+            "AND r.creator.id IN :teacherIds GROUP BY r.creator.id")
+    List<Object[]> findTeacherActivity(@Param("from") Instant from, @Param("to") Instant to,
+                                       @Param("teacherIds") Set<String> teacherIds);
 }
